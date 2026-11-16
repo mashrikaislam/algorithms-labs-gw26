@@ -89,8 +89,8 @@ order, are `[0, 1, 1, 2, 1]`. Visit neighbors in the order shown.
 | Vertex removed | Queue afterward | In-degree of `D` |
 |---|---|---|
 | A | `[B, C]` | 2 |
-| B | TODO | TODO |
-| C | TODO | TODO |
+| B | `[C]` | 1 |
+| C | `[D]` | 0 |
 
 Now add the edge `E -> B`. Which vertices reach the output before the
 algorithm stops? What does the function return?
@@ -131,6 +131,10 @@ processed before that vertex, so one pass over the edges is enough.
 **TODO 1.3:** Give the time and extra-space bounds for Kahn's algorithm in
 terms of `V` vertices and `E` edges, excluding storage for the input graph.
 Briefly explain how often each vertex enters the queue and each edge is checked.
+
+Time complexity: O(V + E). Each vertex enters and leaves the queue exactly once, and each edge is examined once when updating in-degrees.
+Extra space complexity: O(V). The in-degree array, queue, and output list each store at most V elements.
+Not O(V × E) because we aren't checking every edge for every vertex. Each edge is processed only once, when its starting vertex is removed from the queue.
 
 ---
 
@@ -248,13 +252,15 @@ calls, then decide whether the edge is accepted.
 
 | Edge | Roots | Accept? | Total weight |
 |---|---|---|---|
-| `(B, D): 4` | TODO | TODO | TODO |
-| `(A, C): 5` | TODO | TODO | TODO |
-| `(D, E): 6` | TODO | TODO | TODO |
+| `(B, D): 4` | (A,A) | No | 6 |
+| `(A, C): 5` | (A,A) | No | 6 |
+| `(D, E): 6` | (A,E) | No | 12 |
 
 After checking `(B, D)`, what is `parent[D]`? Explain why a rejected edge
 can still change the parent array. Does Kruskal examine `(C, E): 7`?
-
+- parent[D] = A. Initially, D points to C, and C points to A. When we call find(D), path compression makes D point directly to A.
+- Rejected edge can change parent array b/c Kruskal calls find() before deciding whether to accept the edge. find() performs path compression, which can update parent pointers even when union() returns False
+- No, kruskal does not examine that. After accepting (D, E), Kruskal has four accepted edges for five vertices. Since n - 1 = 4, the spanning tree is complete, so the algorithm stops.
 ### 2.3 Analysis
 
 **TODO 2.3:** For a connected graph, give Kruskal's total time bound,
@@ -262,8 +268,9 @@ including initialization and sorting. You may use the lecture's amortized
 bound of `O(α(V))` per union-find operation, where `α` grows extremely slowly.
 Which step dominates? What changes if the edges are already sorted?
 
----
+Kruskal's algorithm takes O(V + E log E + Eα(V)) time, including initializing union-find, sorting the edges, and processing them. Sorting dominates, giving an overall bound of O(V + E log E). For a connected graph, this is commonly written as O(E log E). If the edges are already sorted, the time becomes O(V + Eα(V)). The sorting step dominates because sorting E edges is more expensive asymptotically than the nearly constant-time union-find operations. The function α(V) is the inverse Ackermann function, which grows so slowly that it behaves almost like a constant for practical input sizes.
 
+--
 ## Final check
 
 Run the provided file from within `lab9/`:
