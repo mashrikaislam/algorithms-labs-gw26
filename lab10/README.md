@@ -117,15 +117,16 @@ using its two endpoint labels.
 
 | Vertex removed | Edge added | `key[D]` | `key[E]` |
 |---|---|---|---|
-| `B` | TODO | TODO | TODO |
-| `C` | TODO | TODO | TODO |
-| `D` | TODO | TODO | TODO |
+| `B` | `A--B` | 4 | inf |
+| `C` | `B--C` | 4 | 6 |
+| `D` | `B--D` | 4 | 6 |
 
 1. Which vertex becomes `C`'s parent, and what causes the change? 
+B becomes C's parent because the weight of B--C is 1, which is smaller than C's previous key of 3 from A--C.
 
-
-2. After removing `E`, what are the tree's four edges and total weight? 
-
+3. After removing `E`, what are the tree's four edges and total weight? 
+A--B, B--C, B--D, C--E
+Total weight = 2 + 1 + 4 + 6 = 13
 
 
 ### 1.2 Implementation
@@ -199,12 +200,14 @@ after each check, including checks that leave them unchanged.
 
 | Edge checked | Candidate | Distance of `v` | Parent of `v` |
 |---|---|---|---|
-| `B -> C` | TODO | TODO | TODO |
-| `C -> D` | TODO | TODO | TODO |
-| `C -> E` | TODO | TODO | TODO |
-| `D -> E` | TODO | TODO | TODO |
+| `B -> C` | 3 | 3 | `A` |
+| `C -> D` | 8 | 6 | `B` |
+| `C -> E` | 9 | 9 | `C` |
+| `D -> E` | 13 | 9 | `C` |
 
 Give the final distance array and the shortest path from `A` to `E`:
+Distance array: [0, 2, 3, 6, 9]
+Shortest path: A -> C -> E
 
  **TODO**
 
@@ -222,13 +225,13 @@ undirected graphs, including graphs with unreachable vertices.
 1. Change only the weight of `A--C` to `2.5`. Starting from `A`, what is
    `C`'s parent under each algorithm? What quantity does each algorithm
    minimize? 
-
+Prim's algorithm sets C's parent to B because B--C has a weight of 1. Dijkstra's algorithm keeps C's parent as A because the direct distance of 2.5 is shorter than the distance of 3 through B. Prim minimizes the total weight of the spanning tree, while Dijkstra minimizes the distance from the source to each vertex.
 
 2. Consider the directed edges `S -> A: 2`, `S -> B: 5`, and `B -> A: -4`.
    Starting from `S`, which distance does Dijkstra finalize too early?
    Give the actual shortest distance and explain why the negative edge
    causes a problem.
-
+Dijkstra finalizes A's distance as 2 too early. The actual shortest distance is 1 through S -> B -> A, since 5 - 4 = 1. The negative edge causes a problem because Dijkstra assumes that a finalized distance cannot be improved later.
 
 3. Let `V` and `E` be the numbers of vertices and edges. For the provided
    heap, building the queue takes `O(V)`, each removal or decrease takes
@@ -237,7 +240,10 @@ undirected graphs, including graphs with unreachable vertices.
    auxiliary space bounds. Exclude the input graph from space. What is
    the time bound if finding the minimum instead scans an unsorted array
    of vertices?
-
+Both algorithms perform at most V removals and O(E) decrease-key operations. Building the queue takes O(V), and each removal and decrease-key operation takes O(log V).
+Time complexity: O((V + E) log V)
+Auxiliary space complexity: O(V), since the arrays and priority queue each store V entries.
+Unsorted array time complexity: O(V² + E), which simplifies to O(V²) for a simple graph, because finding the minimum takes O(V) for each of the V removals
 
 ---
 
