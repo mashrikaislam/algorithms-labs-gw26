@@ -131,12 +131,35 @@ Start with this AVL tree:
 
 **TODO 2.1:** Delete key `40` from this tree. Trace the rebalancing:
 
-1. Perform BST deletion of 40 (it's a leaf). What is the tree after deletion? In order: 10,20,30
-2. Rebalance from the parent of the deleted node (30). In order : 10,20,30
-3. What is the balance factor at 30? BF = +2 
-4. Identify the violation signature (LL, RR, LR, or RL) and the required rotation. LL, right rotate 40
-5. After rotation, is the tree still imbalanced? If so, continue rebalancing. No
+1. Perform BST deletion of 40 (it's a leaf). What is the tree after deletion?
+
+   30 is the root, 20 is its left child, and 10 is the left child of 20.
+
+2. Rebalance from the parent of the deleted node (30).
+
+   Update the height and balance factor of 30.
+
+3. What is the balance factor at 30?
+
+   BF = +2
+
+4. Identify the violation signature (LL, RR, LR, or RL) and the required rotation.
+
+   LL, right rotate 30.
+
+5. After rotation, is the tree still imbalanced? If so, continue rebalancing.
+
+   No, all nodes are balanced.
+
 6. Draw the final tree and record the in-order traversal.
+
+   ```
+       20
+      /  \
+    10    30
+   ```
+
+   In-order traversal: [10, 20, 30]
 
 | Step | Action | Tree state | Unbalanced node | BF | Signature | Rotation | Notes |
 |---|---|---|---|---|---|---|---|
@@ -159,16 +182,39 @@ Start with this AVL tree:
 **TODO 2.2:** Delete key `40` from this tree. Trace the rebalancing:
 
 1. Perform BST deletion of 40 (it's a leaf).
+
+   Remove 40 from the right side of 30.
+
 2. Rebalance from the parent of the deleted node (30).
+
+   Update the height and balance factor of 30.
+
 3. What is the balance factor at 30 after 40 is deleted?
+
+   BF = +2
+
 4. Identify the violation signature. Is node 10 left-heavy or right-heavy?
+
+   LR violation. Node 10 is right-heavy with BF = -1.
+
 5. Which rotation(s) are needed (single or double)?
+
+   Double rotation: left rotate 10, then right rotate 30.
+
 6. Draw the final tree and record the in-order traversal.
+
+   ```
+       20
+      /  \
+    10    30
+   ```
+
+   In-order traversal: [10, 20, 30]
 
 | Step | Action | Current node | BF before | Signature | Rotation applied | BF after |
 |---|---|---|---|---|---|---|
-| 1 | Delete 40 | 30 | TODO | TODO | TODO | TODO |
-| 2 | Verify final | - | - | - | - | - |
+| 1 | Delete 40 | 30 | +2 | LR | Left rotate 10, then right rotate 30 | 0 |
+| 2 | Verify final | 20 | 0 | None | None | 0 |
 
 ### 2.3 Trace: Two-child deletion with rebalancing
 
@@ -195,8 +241,36 @@ Trace the rebalancing:
 
 | Step | Current node | BF | Imbalanced? | Violation | Rotation applied |
 |---|---|---|---|---|---|
-| 1 | (after replacing 30 with 40) | TODO | TODO | TODO | TODO |
-| 2 | (if needed, continue up) | TODO | TODO | TODO | TODO |
+| 1 | 40 (after replacing 30 with 40) | +2 | Yes | LL | Right rotate 40 |
+| 2 | 50 | 0 | No | None | None |
+
+Tree after replacing 30 with its in-order successor, 40:
+
+```
+        50
+       /  \
+      40   70
+     /       \
+    20        80
+   /
+  10
+```
+
+Node 40 has a balance factor of +2, and its left child 20 has a balance factor of +1. This is an LL violation, so a right rotation is performed at 40.
+
+Final tree:
+
+```
+        50
+       /  \
+      20   70
+     /  \    \
+    10  40    80
+```
+
+Node 50 has a balance factor of 0, so no additional rotations are needed.
+
+In-order traversal: [10, 20, 40, 50, 70, 80]
 
 ---
 
