@@ -79,34 +79,63 @@ Use the lecture's undirected edges `A--B: 3`, `B--C: 2`, `A--C: 7`, and
 `C--D: 1`. Process intermediate vertices in order `A, B, C, D`.
 The `A` round makes no changes.
 
-**TODO 1.1:** Complete these updates in order. Show the sum used for each
+**1.1:** Complete these updates in order. Show the sum used for each
 candidate. Use values available in that round.
 
 | Round | Entry | Old value | Candidate | New value |
 |---|---|---|---|---|
-| `B` | `A -> C` | 7 | TODO | TODO |
-| `C` | `A -> D` | infinity | TODO | TODO |
-| `C` | `B -> D` | infinity | TODO | TODO |
+| `B` | `A -> C` | 7 | 3 + 2 = 5 | 5 |
+| `C` | `A -> D` | infinity | 5 + 1 = 6 | 6 |
+| `C` | `B -> D` | infinity | 2 + 1 = 3 | 3 |
 
-Give a shortest path from `A` to `D` and its length. 
+Give a shortest path from `A` to `D` and its length.
 
-[**TODO**]
+Shortest path: A -> B -> C -> D
+
+Length: 3 + 2 + 1 = 6
 
 ### 1.2 Implementation and analysis
 
-**TODO 1.2:** Complete `floyd_warshall`. The input is a square matrix with
+**1.2:** Complete `floyd_warshall`. The input is a square matrix with
 zero diagonal entries. Other entries are finite edge weights or `inf`.
 The graph may be directed. Return the distance matrix, or `None` if a
 negative cycle exists. An empty matrix returns `[]`.
 
+```python
+def floyd_warshall(weights):
+    n = len(weights)
+    distance = [row[:] for row in weights]
 
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                candidate = distance[i][k] + distance[k][j]
+                if candidate < distance[i][j]:
+                    distance[i][j] = candidate
 
+    for v in range(n):
+        if distance[v][v] < 0:
+            return None
 
-**TODO 1.3:** Derive the time and auxiliary space bounds from the loops
+    return distance
+```
+
+**1.3:** Derive the time and auxiliary space bounds from the loops
 and copied matrix. Explain why a route found through `B` can be reused
-in the later `C` round. 
+in the later `C` round.
 
+Time complexity: O(n^3). There are three nested loops that each run n
+times. Copying the matrix takes O(n^2) time and checking the diagonal
+takes O(n) time, so the three nested loops dominate.
 
+Auxiliary space complexity: O(n^2) because a copy of the n by n
+matrix is created.
+
+The route found through B is saved in the distance matrix. When the
+algorithm reaches the C round, it uses the updated distances from
+previous rounds. For example, the distance from A to C becomes 5 in
+the B round, so the C round can use 5 + 1 = 6 to find the distance
+from A to D.
 
 ---
 
@@ -158,20 +187,74 @@ Use `a = "cat"` and `b = "cut"`. The first two rows are provided.
 |---|---|---|---|---|
 | Empty | 0 | 1 | 2 | 3 |
 | c | 1 | 0 | 1 | 2 |
-| ca | 2 | TODO | TODO | TODO |
-| cat | 3 | TODO | TODO | TODO |
+| ca | 2 | 1 | 1 | 2 |
+| cat | 3 | 2 | 2 | 1 |
 
-**TODO 2.1:** Fill the six cells. For `dp[2][2]`, show all three candidate
-costs and identify the operation that produces the minimum. 
+**2.1:** Fill the six cells. For `dp[2][2]`, show all three candidate
+costs and identify the operation that produces the minimum.
+
+- Deletion: dp[1][2] + 1 = 1 + 1 = 2
+- Insertion: dp[2][1] + 1 = 1 + 1 = 2
+- Substitution: dp[1][1] + 1 = 0 + 1 = 1
+
+dp[2][2] = min(2, 2, 1) = 1
+
+Substitution produces the minimum because replacing `a` with `u`
+transforms "ca" into "cu" in one edit.
+
+The final edit distance is dp[3][3] = 1.
 
 ### 2.2 Implementation and analysis
 
-**TODO 2.2:** Complete `edit_distance`. Return the integer distance.
+**2.2:** Complete `edit_distance`. Return the integer distance.
 Empty strings are valid inputs. Character comparisons are case-sensitive.
 
-**TODO 2.3:** Derive time and space bounds for lengths `m` and `n`.
+```python
+def edit_distance(a, b):
+    m = len(a)
+    n = len(b)
+
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    for i in range(m + 1):
+        dp[i][0] = i
+
+    for j in range(n + 1):
+        dp[0][j] = j
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if a[i - 1] == b[j - 1]:
+                cost = 0
+            else:
+                cost = 1
+
+            dp[i][j] = min(
+                dp[i - 1][j] + 1,
+                dp[i][j - 1] + 1,
+                dp[i - 1][j - 1] + cost
+            )
+
+    return dp[m][n]
+```
+
+**2.3:** Derive time and space bounds for lengths `m` and `n`.
 Explain why transforming an empty string into a nonempty string requires
 a nonzero base-case value.
+
+Time complexity: O(mn) for nonempty strings because the nested loops
+process m rows and n columns, with constant work for each cell.
+Including initialization and empty strings, the bound is
+O((m + 1)(n + 1)).
+
+Space complexity: O(mn) for nonempty strings because the algorithm
+stores a DP table with (m + 1) rows and (n + 1) columns. The full
+bound is O((m + 1)(n + 1)).
+
+Transforming an empty string into a nonempty string requires inserting
+every character of the target string. Since each insertion costs 1,
+dp[0][j] = j. Similarly, transforming a nonempty string into an empty
+string requires deleting every character, so dp[i][0] = i.
 
 ---
 
